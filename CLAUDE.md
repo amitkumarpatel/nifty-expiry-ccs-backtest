@@ -15,7 +15,8 @@ Not investment advice.
   1.04% of ₹85k / max DD −₹3,895 (4.6%) / worst month −₹1,460 / worst trade −₹1,094 / 55.5% wins / 110 stops / 142 expired worthless; 2019–26 407 tr ₹72,326 /
   0.91% / −₹6,258; every year positive (2019 11.9k, 2020 3.6k, 2021 4.8k, 2022 21.4k, 2023 6.8k, 2024 9.1k, 2025 8.6k, 2026 6.2k); worst case if a stop fails
   ≈ ₹19k a lot. Next: StockMock check by the user, then paper trading (log fills / bid-ask, the sold call's 09:20 price, VIX 5-day change).
-- Created 1-Dec-2026. NOTHING COMMITTED – the user validates first (`git init` only). Do not commit until the user says so.
+- Created 1-Dec-2026; first commits 2-Dec-2026 at the user's request (repo-local identity amit <1357109+amitkumarpatel@users.noreply.github.com>, no
+  remote). Commit only when the user asks; small, reviewable commits; never commit .env, logs/, data/cache/ or output/.
 - Done: reference extracted from the StockMock run; weekly-expiry generator matches all 246 StockMock expiry days (Muhurat
   sessions are never expiry days – `MUHURAT_DAYS`); 2021 = 52 expiries, 2019–20 = 105; probe script ready (dry run: 11 sample days, ≈ 55 calls). Next: probe (needs the
   user's Breeze session), then the downloader and the engine, reconcile with StockMock 2022–26, then 2021, then 2019–20.
