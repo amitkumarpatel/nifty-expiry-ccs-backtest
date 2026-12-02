@@ -1,0 +1,17 @@
+# secrets
+.env
+# python
+.venv/
+__pycache__/
+*.pyc
+# downloaded market data and generated reports (reproducible, large)
+data/cache/
+data/nifty_trading_days.csv
+data/nifty_close_nse.csv
+data/nse_daily.csv
+output/
+# Breeze SDK logs (may contain session details)
+logs/
+# OS / editors
+.DS_Store
+~$*.xlsx
