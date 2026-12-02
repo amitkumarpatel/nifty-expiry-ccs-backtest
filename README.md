@@ -18,6 +18,16 @@ the sold strike). Buy back both legs if the sold call reaches 1.5× its sale pri
 Backtest (lot 65, 0.25 pt slippage, costs): 2022 – Nov 2026 ₹52,060, ≈ 1.04% a month on ₹85k margin, max drawdown −₹3,895; 2019 – Nov 2026 ₹72,326 / −₹6,258.
 Trade list: `python scripts/trade_list.py --variant R18C` → output/CCS_R18C_trade_list.xlsx. Every study behind the choice is listed in CLAUDE.md.
 
+## Chat helper for Claude, ChatGPT or Gemini (phone)
+Two packages in `skills/expiry_ccs_chat/`, built from the same script and instructions:
+- `expiry-ccs-chat.zip` – Claude skill: upload in claude.ai (Settings → Capabilities → turn on code execution → Skills).
+- `expiry-ccs-portable.zip` – for ChatGPT (Custom GPT or Project), Gemini (Gem) or any assistant that can run Python: paste `INSTRUCTIONS.md` as the
+  instructions, upload `ccs_chat.py` as a file and turn on the code tool (ChatGPT: Code Interpreter). Step-by-step in `SETUP.md` inside the zip.
+
+On expiry day paste or screenshot the NIFTY call chain and ask for the R18C pick: it prints the strikes, prices, credit, stop, the three orders and a journal
+line. `expiries --ics` makes a calendar file with reminders before 10:15. It never places orders. Rebuild both with
+`.venv/bin/python skills/expiry_ccs_chat/build_chat_skill.py` after any rule, lot or holiday change, then re-upload.
+
 ## Rules being tested
 See `CLAUDE.md` ("Rules" and "Variants"). Reference: StockMock, Jan-2022 – Sep-2026, 246 expiry days, net ₹34,385, max drawdown −₹1,086.
 

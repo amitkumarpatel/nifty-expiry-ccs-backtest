@@ -69,6 +69,17 @@ EXIT_MODES = ["15:15", "15:29", "settle"]   # settle = hold to expiry, settled a
 # Target as % of the net credit. User (1-Dec-2026): preferred none (hold to expiry); find the most suitable one -> tested as a grid.
 TARGET_PCTS = [None, 30, 50, 60, 70, 80, 90]      # 80, 60 added 1-Dec-2026 (user requests)
 
+# ---- chat skill (skills/expiry_ccs_chat; forward use of SELECTED_VARIANT) ----
+# NSE trading holidays (weekdays) used to move an expiry to the previous trading day. Copied 2-Dec-2026 from NSE's 2026 F&O list;
+# add each new year's list when NSE publishes it (usually in December) and rebuild the chat skill.
+NSE_HOLIDAYS = ["2026-01-15", "2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03", "2026-04-14", "2026-05-01",
+                "2026-05-28", "2026-06-26", "2026-09-14", "2026-10-02", "2026-10-20", "2026-11-10", "2026-11-24", "2026-12-25"]
+CHAT_CAPITAL_PER_LOT = 85000      # broker margin per lot (user, 2-Dec-2026), met with pledged collateral
+CHAT_DD_REVIEW_RS = 8500          # pause and review at a drawdown of 10% of the capital (user's limit)
+CHAT_STOP_LIMIT_BUFFER_PCT = 10   # stop-limit order: limit price this % above the trigger (stop-market is often not allowed on options)
+CHAT_WIDE_QUOTE_PCT = 25          # a quote whose bid-ask is wider than this % of its mid (and > 0.5 pt) is flagged WIDE
+CHAT_ALERT_TIME = "10:05"         # calendar reminder time on expiry days (entry at 10:15)
+
 # ---- data handling ----
 STALE_WARN_MIN = 5                          # intraday: a fallback price older than this is flagged STALE
 MAX_AFTER_MIN_AT_ENTRY = 5

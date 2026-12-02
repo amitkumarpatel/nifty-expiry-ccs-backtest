@@ -247,6 +247,23 @@ up (`HEDGE_ABOVE_SOLD`); the user may revise the rupee-premium strike rule after
 ## Decisions taken with the user (1-Dec-2026)
 - Separate folder and capital; 1 lot; test 2021–26 first, then 2019–20; check correlation with the condor rulebook if it looks good.
 
+## Chat skill for Claude.ai, ChatGPT and other assistants / mobile (2-Dec-2026, user request)
+`skills/expiry_ccs_chat/`: `ccs_chat_template.py` (script) + `instructions_body.md` (shared instructions, placeholders __BUILT__ / __RUN__ / __RULES__) +
+`SKILL_header.md` (Claude front matter) + `SETUP_template.md` → `build_chat_skill.py` embeds the live values of `SELECTED_VARIANT` (R18C), lot sizes, expiry
+weekdays, `NSE_HOLIDAYS`, Muhurat days, costs and the `CHAT_*` settings and writes TWO packages (both committed; `dist/` ignored):
+- `expiry-ccs-chat.zip` – native Claude skill (SKILL.md + scripts/ccs_chat.py), uploaded in claude.ai (Settings → Capabilities → Skills).
+- `expiry-ccs-portable.zip` – any assistant with a Python tool (made portable 2-Dec-2026 at the user's request): INSTRUCTIONS.md (paste as a ChatGPT Custom
+  GPT's / Project's / Gemini Gem's instructions; the build warns above ChatGPT's 8,000-character limit – 5,741 now), ccs_chat.py (upload as Knowledge / file;
+  needs Code Interpreter; run via runpy with SystemExit caught), SETUP.md (step-by-step for ChatGPT, Gemini, Claude). INSTRUCTIONS.md includes a no-Python
+  fallback (the pick algorithm in words) for assistants that cannot run code.
+Standalone, stdlib only, no internet: the user pastes / screenshots the call chain (or a read-only connector). `--chain` / `--rows` take a file path, '-' (stdin)
+or the pasted text itself. Commands: rules, expiries (+ `--ics` calendar file with reminders at 10:05 and 10:14 – the 'alert'; a chat cannot push notifications),
+pick (strikes, prices, credit, stop trigger and stop-limit, max loss, the 3 orders, journal line), stop --fill, close (after a stop or at settlement, net of costs),
+account (net, drawdown vs the ₹8,500 review line = 10% of ₹85k, fill cost vs mid). Never places orders. Tested 2-Dec-2026: picks on chains rebuilt from the cache
+for 9 / 17 / 23-Nov-2026 match the backtest (25150/25450 capped, 25500/25700, 25900/26200 capped); portable script tested through runpy (rules, expiries --ics,
+pick from file and inline text, stop, close settle / stop, account, missing-file message). REBUILD + tell the user to re-upload BOTH packages whenever the rule,
+lot size or holiday list changes (add each year's NSE holidays to `NSE_HOLIDAYS` in December; dates beyond the list are flagged 'confirm the date').
+
 ## Layout
 - `ccs/config.py` = every setting (no secrets). `ccs/` = calendar, Breeze client/data, pricing. `scripts/` = thin entry points.
 - `data/reference/` (committed when the user agrees): the StockMock workbook, `stockmock_trades.csv`, the rules notes PDF.
@@ -271,4 +288,5 @@ python scripts/download.py --from 2021-01-01 --to 2026-11-30 --first-from 2022-0
 python scripts/backtest.py [--from ..] [--to ..]   # offline: full grid + StockMock reconciliation -> output/CCS_backtest_report.xlsx
 python scripts/explore_variants.py | risk_profile.py | trend_filter.py | intraday_signals.py   # offline studies (see notes above)
 python scripts/trade_list.py [--variant R20|R18] [--slip 0.25] [--capital 85000] [--shadow-stop 2.0]   # offline: trade-by-trade workbook -> output/CCS_<variant>_trade_list.xlsx
+python skills/expiry_ccs_chat/build_chat_skill.py   # rebuild both chat packages (Claude skill + portable ChatGPT/Gemini) – then re-upload
 ```
