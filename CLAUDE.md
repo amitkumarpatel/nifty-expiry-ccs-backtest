@@ -653,3 +653,16 @@ python scripts/explore_variants.py | risk_profile.py | trend_filter.py | intrada
 python scripts/trade_list.py [--variant R18C] [--symbol nifty|sensex|both] [--slip 0.25] [--capital 85000] [--shadow-stop 2.0]   # offline -> output/CCS_[SENSEX_|NIFTY_SENSEX_]<variant>_trade_list.xlsx
 python skills/expiry_ccs_chat/build_chat_skill.py   # rebuild both chat packages (Claude skill + portable ChatGPT/Gemini) – then re-upload
 ```
+
+R18C STOP HITS – 2× vs 1.5× LATELY, CLOSE-BASED STOPS, ANATOMY (9-Dec-2026, user request after the 8-Dec stops: can the stop hits be reduced by a filter, early exit or another approach?;
+scripts/r18c_stop_reduction.py -> output/CCS_R18C_stop_reduction.xlsx; 407 expiries, same strikes / fills as r18c_intraday_rules.py, lot 65, 0.25 pt; net / max DD / stops). 2× IS BETTER LATELY – CONFIRMED:
+2019 – Nov 2026 1.5× ₹72,434 / −₹6,258 / 187 stops (46%) vs 2× ₹86,027 / −₹7,755 / 131 (32%); 2019–22 ₹41,716 vs ₹42,896 (≈ equal, DD −₹6.3k vs −₹7.8k); 2023 – Nov 2026 ₹30,718 / −₹3,895 vs
+₹43,130 / −₹7,489; last 24 months ₹16,090 / −₹3,730 / 50 stops vs ₹20,552 / −₹4,253 / 35; last 12 months ₹8,259 vs ₹10,269 (26 stops vs 18); 2026 ₹6,189 vs ₹6,925. The gain is all 2023–26 (+₹12.4k);
+over 2019–22 the two were equal. 2.5× makes more recently (last 24 months ₹27,727) but DD −₹7,764 (full period −₹11,569) – not adopted. STOP ANATOMY: of the 131 2× stops 57 (44%) were FALSE ALARMS (holding to the
+close would have won; cost vs holding ₹117k) and 74 real losers (the stop saved ₹170k vs holding); 1.5×: 108 of 187 false (58%; last 12 months 20 of 26 = 77%). 56 days only the 1.5× stop hits (2× survives): 51 of them end
+as 2× winners (net −₹40,015 at 1.5× vs +₹42,968 at 2×). 8-Dec: both stops came within 15 minutes of the 10:15 entry (10:22, 10:32) – the 'first-hour stop' pattern (median 1.5× stop 10:58, 10:23 in the last 12 months).
+CLOSE-BASED / CONFIRMED STOPS (stop only when the sold call's 1-minute CLOSE is >= the level, or twice in a row; exit at that close – NEW test): fewer stops but bigger losses, so NO GAIN: 2× touch ₹86,027 / −₹7,755 / worst
+day −₹1,896; 2× close ₹80,342 / −₹8,303 / −₹2,933; 2× close ×2 ₹85,575 / −₹11,182 / −₹3,191 (109 stops); 1.5× close ₹73,085 / −₹7,734; 1.5× close ×2 ₹65,060 / −₹11,066; 2.5× close ₹71,067 / −₹15,986. VERDICT (with the earlier
+studies – stop-day filters p 0.86 / 0.31, first-hour and early-stop skip filters, morning-high / NIFTY-rise / trailing / stop-schedule rules, combined-premium stops, no-stop loser prediction, re-entry at 11:15 / 11:30
+−₹13–16k): no filter, early exit or confirmation rule cuts the stop hits without cutting profit or deepening the drawdown. The only lever that works is the stop multiple itself, and it trades count for size: 1.5× 46%
+stops, 2× 32%, 2.5× 25% of days, with the worst day −₹1.1k / −₹1.9k / −₹2.7k. The stop hits ARE the protection (no stop: ₹33,371 / −₹41,630). Do not re-test; the 8-Dec re-entry is the only avoidable loss.
