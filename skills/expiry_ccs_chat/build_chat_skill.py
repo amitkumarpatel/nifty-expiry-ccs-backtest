@@ -30,9 +30,11 @@ RUN_PORTABLE = ("Script: the uploaded file `ccs_chat.py` (Python standard librar
 def values():
     v = dict(c.VARIANTS[c.SELECTED_VARIANT])
     rule = {k: v[k] for k in ("sell_premium", "buy_premium", "stop_mult") if k in v}
+    rule["stop_mult"] = getattr(c, "CHAT_LIVE_STOP_MULT", rule["stop_mult"])  # live stop of the forward test (2x from 15-Dec-2026)
     if v.get("max_width"):
         rule["max_width"] = int(v["max_width"])
     today = dt.date.today().isoformat()
+    assert c.CHAT_SHADOW_HEDGE_CAP in (None, 150), "the backtest line quotes the 150-pt shadow - update it for the new cap"
     return dict(
         built=today, rule_name=c.SELECTED_VARIANT, rule=rule, entry_time=c.ENTRY_TIMES[0], strike_step=c.STRIKE_STEP,
         lot_sizes=[[a, q] for a, q in c.LOT_SIZES if a >= "2025-01-01"], lot_overrides={k: q for k, q in c.LOT_SIZE_OVERRIDES.items() if k >= "2025-01-01"},
@@ -40,10 +42,33 @@ def values():
         muhurat_days=sorted(h for h in c.MUHURAT_DAYS if h >= "2025-01-01"), costs=c.COSTS,
         stt_sell_pct=next(p for last, p in c.STT_SELL_HISTORY if today <= last), capital_per_lot=int(c.CHAT_CAPITAL_PER_LOT),
         dd_review_rs=int(c.CHAT_DD_REVIEW_RS), stop_limit_buffer_pct=c.CHAT_STOP_LIMIT_BUFFER_PCT, wide_quote_pct=c.CHAT_WIDE_QUOTE_PCT,
-        alert_time=c.CHAT_ALERT_TIME,
+        alert_time=c.CHAT_ALERT_TIME, shadow_stop_mult=c.CHAT_SHADOW_STOP_MULT, shadow_hedge_cap=c.CHAT_SHADOW_HEDGE_CAP,
+        forward_start=c.CHAT_FORWARD_START,
         backtest=("2022 - Nov 2026 (lot 65, 0.25 pt slippage, costs): 256 expiries, Rs 52,060 net, about Rs 880 a month = 1.04% of Rs 85k, "
                   "max drawdown -Rs 3,895, worst trade -Rs 1,094, 55% wins (142 expired worthless, 110 stops, most in the first hour); every year positive. "
-                  "History, not a forecast."))
+                  "That is the 1.5x stop; with the 2x stop (live from 15-Dec-2026) 2022 - Nov 2026 about Rs 68,000 / drawdown -Rs 7,500 (R18 study). "
+                  "Tuesday expiries Sep-2025 - Nov 2026 (65): 2x Rs 14,426 / drawdown -Rs 4,253; 1.5x Rs 10,892 / -Rs 3,730. "
+                  f"Hedge <= {c.CHAT_SHADOW_HEDGE_CAP} pts: Rs 44,046 / -Rs 3,902 (0.88% a month), Tuesdays Rs 9,388 / -Rs 3,445; loss if a stop fails "
+                  "up to Rs 9.4k instead of Rs 19k. History, not a forecast."))
+
+
+def sheet_section(script):
+    """Claude-only instructions for the Google Sheets journal (CHAT_JOURNAL_SHEET_URL); '' when no sheet is set."""
+    url = getattr(c, "CHAT_JOURNAL_SHEET_URL", None)
+    if not url:
+        return ""
+    import re
+    cols = re.search(r"JOURNAL_COLS = (\[.*?\])\n\n", script, re.S).group(1)
+    cols = eval(re.sub(r"#.*", "", cols))  # noqa: S307 - our own template
+    n = len(cols)
+    lastcol = ""
+    k = n
+    while k:
+        k, r = divmod(k - 1, 26)
+        lastcol = chr(65 + r) + lastcol
+    sid = url.split("/d/")[1].split("/")[0]
+    return ((HERE / "sheet_section.md").read_text().replace("__SHEET_URL__", url).replace("__SHEET_ID__", sid)
+            .replace("__FIRST__", cols[0]).replace("__LAST__", cols[-1]).replace("__N__", str(n)).replace("__LASTCOL__", lastcol))
 
 
 def zipdir(src, zp, top):
@@ -69,7 +94,7 @@ def main():
         shutil.rmtree(dist)
     (dist / "scripts").mkdir(parents=True)
     (dist / "scripts" / "ccs_chat.py").write_text(script)
-    (dist / "SKILL.md").write_text((HERE / "SKILL_header.md").read_text() + body.replace("__RUN__", RUN_CLAUDE))
+    (dist / "SKILL.md").write_text((HERE / "SKILL_header.md").read_text() + body.replace("__RUN__", RUN_CLAUDE) + sheet_section(script))
     zipdir(dist, HERE / "expiry-ccs-chat.zip", "expiry-ccs-chat")
     # 2 portable package for other assistants
     port = HERE / "dist" / "expiry-ccs-portable"
